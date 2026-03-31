@@ -95,6 +95,70 @@ app.post("/api/rag/ask", async (c) => {
   }
 });
 
+// Compliance overview (per-clause breakdown)
+app.get("/api/compliance", (c) => {
+  const metrics = store.getLatestMetrics();
+  const compliance = metrics.find((m) => m.kpi_name === "compliance_score");
+  const clauses = [4, 5, 6, 7, 8, 9, 10].map((n) => {
+    const m = metrics.find((m) => m.kpi_name === `clause_${n}_score`);
+    return { clause: n, score: m?.value ?? null, status: m?.status ?? "unknown" };
+  });
+  return c.json({
+    overall: compliance?.value ?? null,
+    clauses,
+    lastUpdated: compliance?.timestamp ?? null,
+  });
+});
+
+// Context timeline
+app.get("/api/context/timeline", (c) => {
+  const issues = store.getContextIssues();
+  const timeline = (issues as any[]).map((i) => ({
+    id: i.id,
+    type: i.type,
+    category: i.category,
+    description: i.description,
+    impact: i.impact_level,
+    status: i.status,
+    date: i.created_at,
+  }));
+  return c.json(timeline);
+});
+
+// Seed demo data (for testing dashboard)
+app.post("/api/seed-demo", (c) => {
+  const now = new Date().toISOString();
+  const kpis = [
+    { kpi_name: "compliance_score", value: 78, target: 80, unit: "%", status: "at_risk" as const },
+    { kpi_name: "customer_satisfaction", value: 87, target: 85, unit: "%", status: "met" as const },
+    { kpi_name: "on_time_delivery", value: 96, target: 95, unit: "%", status: "met" as const },
+    { kpi_name: "defect_rate", value: 1.8, target: 2, unit: "%", status: "met" as const },
+    { kpi_name: "complaint_resolution", value: 5, target: 7, unit: "days", status: "met" as const },
+    { kpi_name: "capa_effectiveness", value: 92, target: 90, unit: "%", status: "met" as const },
+    { kpi_name: "training_completion", value: 85, target: 90, unit: "%", status: "not_met" as const },
+  ];
+  for (const kpi of kpis) {
+    store.insertMetric({ ...kpi, timestamp: now });
+  }
+  store.insertAlert({ kpi_name: "training_completion", severity: "warning", message: "Training completion 85% below target 90%", acknowledged: false, timestamp: now });
+  store.insertAlert({ kpi_name: "compliance_score", severity: "critical", message: "Compliance score 78% below threshold 80%", acknowledged: false, timestamp: now });
+
+  // Seed context issues
+  const db = (store as any).db;
+  db.prepare("INSERT INTO context_issues (type, category, description, impact_level) VALUES (?, ?, ?, ?)").run("internal", "resource", "QC department understaffed — 2 positions open", "high");
+  db.prepare("INSERT INTO context_issues (type, category, description, impact_level) VALUES (?, ?, ?, ?)").run("internal", "technology", "ERP upgrade planned for Q3 2026", "medium");
+  db.prepare("INSERT INTO context_issues (type, category, description, impact_level) VALUES (?, ?, ?, ?)").run("external", "regulatory", "New EU CBAM regulation effective 2026", "high");
+  db.prepare("INSERT INTO context_issues (type, category, description, impact_level) VALUES (?, ?, ?, ?)").run("external", "market", "Key competitor obtained ISO certification", "medium");
+
+  // Seed stakeholders
+  db.prepare("INSERT INTO stakeholders (name, category, needs, impact, influence) VALUES (?, ?, ?, ?, ?)").run("Enterprise Customers", "customer", '["Quality products","On-time delivery","Technical support"]', "critical", "high");
+  db.prepare("INSERT INTO stakeholders (name, category, needs, impact, influence) VALUES (?, ?, ?, ?, ?)").run("Development Team", "employee", '["Clear processes","Career growth","Fair compensation"]', "high", "high");
+  db.prepare("INSERT INTO stakeholders (name, category, needs, impact, influence) VALUES (?, ?, ?, ?, ?)").run("Cloud Providers", "supplier", '["Stable orders","Timely payment"]', "medium", "medium");
+  db.prepare("INSERT INTO stakeholders (name, category, needs, impact, influence) VALUES (?, ?, ?, ?, ?)").run("Regulatory Authority", "regulator", '["Compliance","Data protection"]', "high", "high");
+
+  return c.json({ ok: true, message: "Demo data seeded" });
+});
+
 // RAG status
 app.get("/api/rag/status", (c) => {
   return c.json({

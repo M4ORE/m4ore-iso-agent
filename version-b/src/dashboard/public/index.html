@@ -11,27 +11,31 @@
 
     .header { background: #1a1a2e; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
     .header h1 { font-size: 20px; font-weight: 600; }
+    .header .actions { display: flex; gap: 12px; align-items: center; }
     .header .status { font-size: 13px; opacity: 0.8; }
-    .header .status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-    .header .status .dot.ok { background: #4ade80; }
-    .header .status .dot.err { background: #f87171; }
+    .header .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .header .dot.ok { background: #4ade80; }
+    .header .dot.err { background: #f87171; }
+    .btn { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .btn:hover { background: rgba(255,255,255,0.25); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 24px; max-width: 1400px; margin: 0 auto; }
-
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px; max-width: 1440px; margin: 0 auto; }
     .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .card h2 { font-size: 14px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+    .card h2 { font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
     .card .value { font-size: 36px; font-weight: 700; }
     .card .value.good { color: #059669; }
     .card .value.warn { color: #d97706; }
     .card .value.bad { color: #dc2626; }
     .card .sub { font-size: 13px; color: #9ca3af; margin-top: 4px; }
 
-    .card-wide { grid-column: span 2; }
-    .card-full { grid-column: 1 / -1; }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
 
-    .chart-container { position: relative; height: 200px; }
+    .chart-container { position: relative; height: 220px; }
+    .chart-sm { height: 180px; }
 
-    .alert-list { list-style: none; }
+    .alert-list { list-style: none; max-height: 260px; overflow-y: auto; }
     .alert-list li { padding: 8px 12px; border-left: 3px solid; margin-bottom: 6px; border-radius: 0 6px 6px 0; background: #f9fafb; font-size: 13px; }
     .alert-list li.critical { border-color: #dc2626; background: #fef2f2; }
     .alert-list li.warning { border-color: #d97706; background: #fffbeb; }
@@ -39,166 +43,286 @@
     .alert-list li .time { color: #9ca3af; font-size: 11px; }
 
     .kpi-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .kpi-table th { text-align: left; padding: 8px; border-bottom: 2px solid #e5e7eb; color: #6b7280; }
+    .kpi-table th { text-align: left; padding: 8px; border-bottom: 2px solid #e5e7eb; color: #6b7280; font-size: 12px; }
     .kpi-table td { padding: 8px; border-bottom: 1px solid #f3f4f6; }
-    .kpi-table .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-    .kpi-table .badge.met { background: #d1fae5; color: #065f46; }
-    .kpi-table .badge.at_risk { background: #fef3c7; color: #92400e; }
-    .kpi-table .badge.not_met { background: #fee2e2; color: #991b1b; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .badge.met { background: #d1fae5; color: #065f46; }
+    .badge.at_risk { background: #fef3c7; color: #92400e; }
+    .badge.not_met { background: #fee2e2; color: #991b1b; }
+
+    .issue-row { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+    .issue-type { font-size: 11px; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+    .issue-type.internal { background: #e0e7ff; color: #3730a3; }
+    .issue-type.external { background: #fce7f3; color: #9d174d; }
+
+    .stakeholder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .stakeholder-card { background: #f9fafb; border-radius: 8px; padding: 10px; font-size: 12px; }
+    .stakeholder-card .name { font-weight: 600; font-size: 13px; }
+    .stakeholder-card .meta { color: #6b7280; margin-top: 2px; }
 
     .empty { color: #9ca3af; font-style: italic; text-align: center; padding: 40px; }
 
-    @media (max-width: 640px) { .card-wide { grid-column: span 1; } }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .span-3 { grid-column: span 2; } .span-4 { grid-column: span 2; } }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .span-2,.span-3,.span-4 { grid-column: span 1; } }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>ISO 9001 Agent Dashboard</h1>
-    <div class="status" id="status">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">Connecting...</span>
+    <div class="actions">
+      <button class="btn" onclick="seedDemo()">Seed Demo Data</button>
+      <div class="status">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
     </div>
   </div>
 
   <div class="grid">
-    <!-- Compliance Score -->
+    <!-- Row 1: KPI Cards -->
     <div class="card">
       <h2>Compliance Score</h2>
       <div class="value" id="complianceScore">--</div>
       <div class="sub" id="complianceSub">Loading...</div>
     </div>
-
-    <!-- Open Alerts -->
     <div class="card">
       <h2>Active Alerts</h2>
       <div class="value" id="alertCount">--</div>
       <div class="sub" id="alertSub">Loading...</div>
     </div>
-
-    <!-- Context Issues -->
     <div class="card">
       <h2>Context Issues</h2>
       <div class="value" id="issueCount">--</div>
       <div class="sub" id="issueSub">Internal + External</div>
     </div>
-
-    <!-- Stakeholders -->
     <div class="card">
-      <h2>Stakeholders Tracked</h2>
+      <h2>Stakeholders</h2>
       <div class="value" id="stakeholderCount">--</div>
       <div class="sub">Interested parties</div>
     </div>
 
-    <!-- KPI Table -->
-    <div class="card card-wide">
-      <h2>Quality KPIs</h2>
-      <table class="kpi-table" id="kpiTable">
-        <thead>
-          <tr><th>KPI</th><th>Current</th><th>Target</th><th>Status</th></tr>
-        </thead>
-        <tbody id="kpiBody">
-          <tr><td colspan="4" class="empty">No metrics recorded yet</td></tr>
-        </tbody>
+    <!-- Row 2: KPI Bar Chart + Compliance Doughnut -->
+    <div class="card span-3">
+      <h2>Quality KPIs vs Targets</h2>
+      <div class="chart-container"><canvas id="kpiChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Compliance Gauge</h2>
+      <div class="chart-container chart-sm"><canvas id="gaugeChart"></canvas></div>
+      <div id="gaugeLabel" style="text-align:center;font-size:13px;color:#6b7280;margin-top:4px;"></div>
+    </div>
+
+    <!-- Row 3: KPI Table + Alerts -->
+    <div class="card span-2">
+      <h2>KPI Details</h2>
+      <table class="kpi-table">
+        <thead><tr><th>KPI</th><th>Current</th><th>Target</th><th>Status</th></tr></thead>
+        <tbody id="kpiBody"><tr><td colspan="4" class="empty">No metrics yet. Click "Seed Demo Data" to start.</td></tr></tbody>
       </table>
     </div>
-
-    <!-- Alerts List -->
-    <div class="card card-wide">
-      <h2>Recent Alerts</h2>
-      <ul class="alert-list" id="alertList">
-        <li class="info">No alerts — system healthy</li>
-      </ul>
+    <div class="card span-2">
+      <h2>Alerts</h2>
+      <ul class="alert-list" id="alertList"><li class="info">No alerts</li></ul>
     </div>
 
-    <!-- RAG Status -->
-    <div class="card">
-      <h2>Knowledge Base</h2>
-      <div id="ragStatus" class="sub">Checking...</div>
+    <!-- Row 4: Context Issues + Stakeholders -->
+    <div class="card span-2">
+      <h2>Context Issues (Clause 4.1)</h2>
+      <div id="issueList"><div class="empty">No issues tracked</div></div>
+    </div>
+    <div class="card span-2">
+      <h2>Stakeholders (Clause 4.2)</h2>
+      <div class="stakeholder-grid" id="stakeholderList"><div class="empty" style="grid-column:span 2">No stakeholders tracked</div></div>
+    </div>
+
+    <!-- Row 5: RAG Status -->
+    <div class="card span-4" style="padding:12px 20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><h2 style="margin:0">Knowledge Base</h2></div>
+        <div id="ragStatus" class="sub" style="margin:0">Checking...</div>
+      </div>
     </div>
   </div>
 
   <script>
-    const API = '';
+    let kpiChartInstance = null;
+    let gaugeChartInstance = null;
 
     async function fetchDashboard() {
       try {
-        const res = await fetch(`${API}/api/dashboard`);
+        const res = await fetch('/api/dashboard');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
-        // Status
         document.getElementById('statusDot').className = 'dot ok';
         document.getElementById('statusText').textContent = 'Connected';
 
-        // Metrics
-        if (data.metrics && data.metrics.length > 0) {
-          // Find compliance score or use first metric
-          const compliance = data.metrics.find(m => m.kpi_name === 'compliance_score') || data.metrics[0];
-          const scoreEl = document.getElementById('complianceScore');
-          scoreEl.textContent = `${Math.round(compliance.value)}%`;
-          scoreEl.className = `value ${compliance.value >= 80 ? 'good' : compliance.value >= 60 ? 'warn' : 'bad'}`;
-          document.getElementById('complianceSub').textContent = `Target: ${compliance.target}%`;
-
-          // KPI Table
-          const tbody = document.getElementById('kpiBody');
-          tbody.innerHTML = data.metrics.map(m => `
-            <tr>
-              <td>${m.kpi_name.replace(/_/g, ' ')}</td>
-              <td>${m.value}${m.unit}</td>
-              <td>${m.target}${m.unit}</td>
-              <td><span class="badge ${m.status}">${m.status.replace('_', ' ')}</span></td>
-            </tr>
-          `).join('');
-        }
-
-        // Alerts
-        const alertCount = document.getElementById('alertCount');
-        alertCount.textContent = data.alerts.length;
-        alertCount.className = `value ${data.alerts.length === 0 ? 'good' : data.alerts.some(a => a.severity === 'critical') ? 'bad' : 'warn'}`;
-        document.getElementById('alertSub').textContent = data.alerts.length === 0 ? 'All clear' : `${data.alerts.filter(a => a.severity === 'critical').length} critical`;
-
-        if (data.alerts.length > 0) {
-          document.getElementById('alertList').innerHTML = data.alerts.slice(0, 10).map(a => `
-            <li class="${a.severity}">
-              <strong>${a.kpi_name.replace(/_/g, ' ')}</strong>: ${a.message}
-              <div class="time">${a.timestamp}</div>
-            </li>
-          `).join('');
-        }
-
-        // Issues
-        const total = data.issueCount.internal + data.issueCount.external;
-        document.getElementById('issueCount').textContent = total;
-        document.getElementById('issueSub').textContent = `${data.issueCount.internal} internal + ${data.issueCount.external} external`;
-
-        // Stakeholders
+        renderMetrics(data.metrics);
+        renderAlerts(data.alerts);
+        renderIssues(data.issueCount);
         document.getElementById('stakeholderCount').textContent = data.stakeholderCount;
 
+        renderKPIChart(data.metrics);
+        renderGaugeChart(data.metrics);
+
+        fetchContextDetails();
+        fetchStakeholderDetails();
       } catch (err) {
         document.getElementById('statusDot').className = 'dot err';
         document.getElementById('statusText').textContent = 'Disconnected';
-        console.error('Dashboard fetch error:', err);
       }
+    }
+
+    function renderMetrics(metrics) {
+      if (!metrics || metrics.length === 0) return;
+
+      const compliance = metrics.find(m => m.kpi_name === 'compliance_score') || metrics[0];
+      const el = document.getElementById('complianceScore');
+      el.textContent = `${Math.round(compliance.value)}%`;
+      el.className = `value ${compliance.value >= 80 ? 'good' : compliance.value >= 60 ? 'warn' : 'bad'}`;
+      document.getElementById('complianceSub').textContent = `Target: ${compliance.target}%`;
+
+      document.getElementById('kpiBody').innerHTML = metrics.map(m => `
+        <tr>
+          <td>${m.kpi_name.replace(/_/g, ' ')}</td>
+          <td><strong>${m.value}</strong>${m.unit}</td>
+          <td>${m.target}${m.unit}</td>
+          <td><span class="badge ${m.status}">${m.status.replace(/_/g, ' ')}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAlerts(alerts) {
+      const el = document.getElementById('alertCount');
+      el.textContent = alerts.length;
+      el.className = `value ${alerts.length === 0 ? 'good' : alerts.some(a => a.severity === 'critical') ? 'bad' : 'warn'}`;
+      document.getElementById('alertSub').textContent = alerts.length === 0 ? 'All clear' : `${alerts.filter(a => a.severity === 'critical').length} critical`;
+
+      document.getElementById('alertList').innerHTML = alerts.length === 0
+        ? '<li class="info">No alerts — system healthy</li>'
+        : alerts.slice(0, 8).map(a => `
+          <li class="${a.severity}">
+            <strong>${a.kpi_name.replace(/_/g, ' ')}</strong>: ${a.message}
+            <div class="time">${new Date(a.timestamp).toLocaleString()}</div>
+          </li>
+        `).join('');
+    }
+
+    function renderIssues(issueCount) {
+      const total = issueCount.internal + issueCount.external;
+      document.getElementById('issueCount').textContent = total;
+      document.getElementById('issueSub').textContent = `${issueCount.internal} internal + ${issueCount.external} external`;
+    }
+
+    function renderKPIChart(metrics) {
+      if (!metrics || metrics.length === 0) return;
+      const ctx = document.getElementById('kpiChart');
+      if (kpiChartInstance) kpiChartInstance.destroy();
+
+      const labels = metrics.map(m => m.kpi_name.replace(/_/g, ' '));
+      const values = metrics.map(m => m.value);
+      const targets = metrics.map(m => m.target);
+      const colors = metrics.map(m =>
+        m.status === 'met' ? 'rgba(5,150,105,0.7)' : m.status === 'at_risk' ? 'rgba(217,119,6,0.7)' : 'rgba(220,38,38,0.7)'
+      );
+
+      kpiChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Current', data: values, backgroundColor: colors, borderRadius: 4 },
+            { label: 'Target', data: targets, type: 'line', borderColor: '#6b7280', borderDash: [5,3], pointRadius: 3, fill: false },
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true }, x: { ticks: { font: { size: 10 } } } },
+        }
+      });
+    }
+
+    function renderGaugeChart(metrics) {
+      const compliance = metrics?.find(m => m.kpi_name === 'compliance_score');
+      const score = compliance?.value ?? 0;
+      const ctx = document.getElementById('gaugeChart');
+      if (gaugeChartInstance) gaugeChartInstance.destroy();
+
+      const color = score >= 80 ? '#059669' : score >= 60 ? '#d97706' : '#dc2626';
+
+      gaugeChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: [score, 100 - score],
+            backgroundColor: [color, '#e5e7eb'],
+            borderWidth: 0,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          cutout: '75%', rotation: -90, circumference: 180,
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        }
+      });
+      document.getElementById('gaugeLabel').textContent = compliance ? `${score}% / ${compliance.target}%` : 'No data';
+    }
+
+    async function fetchContextDetails() {
+      try {
+        const res = await fetch('/api/context/timeline');
+        const issues = await res.json();
+        if (issues.length === 0) return;
+
+        document.getElementById('issueList').innerHTML = issues.map(i => `
+          <div class="issue-row">
+            <span class="issue-type ${i.type}">${i.type}</span>
+            <span style="flex:1">${i.description}</span>
+            <span class="badge ${i.impact === 'high' || i.impact === 'critical' ? 'not_met' : 'at_risk'}">${i.impact}</span>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    async function fetchStakeholderDetails() {
+      try {
+        const res = await fetch('/api/stakeholders');
+        const stakeholders = await res.json();
+        if (stakeholders.length === 0) return;
+
+        document.getElementById('stakeholderList').innerHTML = stakeholders.map(s => {
+          const needs = JSON.parse(s.needs || '[]');
+          return `
+            <div class="stakeholder-card">
+              <div class="name">${s.name}</div>
+              <div class="meta">${s.category} | Impact: ${s.impact} | Influence: ${s.influence}</div>
+              <div style="margin-top:4px;font-size:11px;color:#6b7280">${needs.slice(0, 2).join(', ')}</div>
+            </div>
+          `;
+        }).join('');
+      } catch {}
     }
 
     async function fetchRAGStatus() {
       try {
-        const res = await fetch(`${API}/api/rag/status`);
+        const res = await fetch('/api/rag/status');
         const data = await res.json();
-        const el = document.getElementById('ragStatus');
-        if (data.initialized) {
-          el.innerHTML = `<strong>Initialized</strong><br>Layers: ${data.loadedLayers.join(', ') || 'none'}`;
-        } else {
-          el.textContent = 'Not initialized';
-        }
-      } catch { /* ignore */ }
+        document.getElementById('ragStatus').innerHTML = data.initialized
+          ? `<span class="badge met">Initialized</span> Layers: ${data.loadedLayers.join(', ')}`
+          : '<span class="badge not_met">Not initialized</span>';
+      } catch {}
     }
 
-    // Initial load
+    async function seedDemo() {
+      try {
+        await fetch('/api/seed-demo', { method: 'POST' });
+        fetchDashboard();
+      } catch (err) { alert('Seed failed: ' + err.message); }
+    }
+
     fetchDashboard();
     fetchRAGStatus();
-
-    // Auto-refresh every 30 seconds
     setInterval(fetchDashboard, 30000);
   </script>
 </body>
