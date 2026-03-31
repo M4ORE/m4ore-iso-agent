@@ -1,0 +1,38 @@
+{
+  "name": "iso-agent-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Production-grade ISO 9001 AI Agent Application — Edge-first, pi-mono based",
+  "scripts": {
+    "start": "pi",
+    "server": "tsx src/server.ts",
+    "dev": "tsx watch src/server.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "build": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "chokidar": "^4.0.0",
+    "dotenv": "^16.4.0",
+    "exceljs": "^4.4.0",
+    "gray-matter": "^4.0.3",
+    "hono": "^4.0.0",
+    "mammoth": "^1.8.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "@mariozechner/pi-ai": "^0.62.0",
+    "@mariozechner/pi-coding-agent": "^0.62.0",
+    "@sinclair/typebox": "^0.34.0",
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/node": "^22.0.0",
+    "@types/pdf-parse": "^1.1.4",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

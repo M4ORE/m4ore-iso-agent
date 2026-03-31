@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Data (runtime, user-specific)
+version-b/data/db/
+version-b/data/vectors/
+version-b/data/uploads/
+version-b/data/reports/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp
+*.tmp
+.~lock.*
+~$*
+
+# Coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*

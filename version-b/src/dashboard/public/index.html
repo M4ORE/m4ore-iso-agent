@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISO 9001 Agent Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; }
+
+    .header { background: #1a1a2e; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 20px; font-weight: 600; }
+    .header .status { font-size: 13px; opacity: 0.8; }
+    .header .status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .header .status .dot.ok { background: #4ade80; }
+    .header .status .dot.err { background: #f87171; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card h2 { font-size: 14px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+    .card .value { font-size: 36px; font-weight: 700; }
+    .card .value.good { color: #059669; }
+    .card .value.warn { color: #d97706; }
+    .card .value.bad { color: #dc2626; }
+    .card .sub { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+
+    .card-wide { grid-column: span 2; }
+    .card-full { grid-column: 1 / -1; }
+
+    .chart-container { position: relative; height: 200px; }
+
+    .alert-list { list-style: none; }
+    .alert-list li { padding: 8px 12px; border-left: 3px solid; margin-bottom: 6px; border-radius: 0 6px 6px 0; background: #f9fafb; font-size: 13px; }
+    .alert-list li.critical { border-color: #dc2626; background: #fef2f2; }
+    .alert-list li.warning { border-color: #d97706; background: #fffbeb; }
+    .alert-list li.info { border-color: #2563eb; background: #eff6ff; }
+    .alert-list li .time { color: #9ca3af; font-size: 11px; }
+
+    .kpi-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .kpi-table th { text-align: left; padding: 8px; border-bottom: 2px solid #e5e7eb; color: #6b7280; }
+    .kpi-table td { padding: 8px; border-bottom: 1px solid #f3f4f6; }
+    .kpi-table .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+    .kpi-table .badge.met { background: #d1fae5; color: #065f46; }
+    .kpi-table .badge.at_risk { background: #fef3c7; color: #92400e; }
+    .kpi-table .badge.not_met { background: #fee2e2; color: #991b1b; }
+
+    .empty { color: #9ca3af; font-style: italic; text-align: center; padding: 40px; }
+
+    @media (max-width: 640px) { .card-wide { grid-column: span 1; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ISO 9001 Agent Dashboard</h1>
+    <div class="status" id="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Connecting...</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Compliance Score -->
+    <div class="card">
+      <h2>Compliance Score</h2>
+      <div class="value" id="complianceScore">--</div>
+      <div class="sub" id="complianceSub">Loading...</div>
+    </div>
+
+    <!-- Open Alerts -->
+    <div class="card">
+      <h2>Active Alerts</h2>
+      <div class="value" id="alertCount">--</div>
+      <div class="sub" id="alertSub">Loading...</div>
+    </div>
+
+    <!-- Context Issues -->
+    <div class="card">
+      <h2>Context Issues</h2>
+      <div class="value" id="issueCount">--</div>
+      <div class="sub" id="issueSub">Internal + External</div>
+    </div>
+
+    <!-- Stakeholders -->
+    <div class="card">
+      <h2>Stakeholders Tracked</h2>
+      <div class="value" id="stakeholderCount">--</div>
+      <div class="sub">Interested parties</div>
+    </div>
+
+    <!-- KPI Table -->
+    <div class="card card-wide">
+      <h2>Quality KPIs</h2>
+      <table class="kpi-table" id="kpiTable">
+        <thead>
+          <tr><th>KPI</th><th>Current</th><th>Target</th><th>Status</th></tr>
+        </thead>
+        <tbody id="kpiBody">
+          <tr><td colspan="4" class="empty">No metrics recorded yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Alerts List -->
+    <div class="card card-wide">
+      <h2>Recent Alerts</h2>
+      <ul class="alert-list" id="alertList">
+        <li class="info">No alerts — system healthy</li>
+      </ul>
+    </div>
+
+    <!-- RAG Status -->
+    <div class="card">
+      <h2>Knowledge Base</h2>
+      <div id="ragStatus" class="sub">Checking...</div>
+    </div>
+  </div>
+
+  <script>
+    const API = '';
+
+    async function fetchDashboard() {
+      try {
+        const res = await fetch(`${API}/api/dashboard`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        // Status
+        document.getElementById('statusDot').className = 'dot ok';
+        document.getElementById('statusText').textContent = 'Connected';
+
+        // Metrics
+        if (data.metrics && data.metrics.length > 0) {
+          // Find compliance score or use first metric
+          const compliance = data.metrics.find(m => m.kpi_name === 'compliance_score') || data.metrics[0];
+          const scoreEl = document.getElementById('complianceScore');
+          scoreEl.textContent = `${Math.round(compliance.value)}%`;
+          scoreEl.className = `value ${compliance.value >= 80 ? 'good' : compliance.value >= 60 ? 'warn' : 'bad'}`;
+          document.getElementById('complianceSub').textContent = `Target: ${compliance.target}%`;
+
+          // KPI Table
+          const tbody = document.getElementById('kpiBody');
+          tbody.innerHTML = data.metrics.map(m => `
+            <tr>
+              <td>${m.kpi_name.replace(/_/g, ' ')}</td>
+              <td>${m.value}${m.unit}</td>
+              <td>${m.target}${m.unit}</td>
+              <td><span class="badge ${m.status}">${m.status.replace('_', ' ')}</span></td>
+            </tr>
+          `).join('');
+        }
+
+        // Alerts
+        const alertCount = document.getElementById('alertCount');
+        alertCount.textContent = data.alerts.length;
+        alertCount.className = `value ${data.alerts.length === 0 ? 'good' : data.alerts.some(a => a.severity === 'critical') ? 'bad' : 'warn'}`;
+        document.getElementById('alertSub').textContent = data.alerts.length === 0 ? 'All clear' : `${data.alerts.filter(a => a.severity === 'critical').length} critical`;
+
+        if (data.alerts.length > 0) {
+          document.getElementById('alertList').innerHTML = data.alerts.slice(0, 10).map(a => `
+            <li class="${a.severity}">
+              <strong>${a.kpi_name.replace(/_/g, ' ')}</strong>: ${a.message}
+              <div class="time">${a.timestamp}</div>
+            </li>
+          `).join('');
+        }
+
+        // Issues
+        const total = data.issueCount.internal + data.issueCount.external;
+        document.getElementById('issueCount').textContent = total;
+        document.getElementById('issueSub').textContent = `${data.issueCount.internal} internal + ${data.issueCount.external} external`;
+
+        // Stakeholders
+        document.getElementById('stakeholderCount').textContent = data.stakeholderCount;
+
+      } catch (err) {
+        document.getElementById('statusDot').className = 'dot err';
+        document.getElementById('statusText').textContent = 'Disconnected';
+        console.error('Dashboard fetch error:', err);
+      }
+    }
+
+    async function fetchRAGStatus() {
+      try {
+        const res = await fetch(`${API}/api/rag/status`);
+        const data = await res.json();
+        const el = document.getElementById('ragStatus');
+        if (data.initialized) {
+          el.innerHTML = `<strong>Initialized</strong><br>Layers: ${data.loadedLayers.join(', ') || 'none'}`;
+        } else {
+          el.textContent = 'Not initialized';
+        }
+      } catch { /* ignore */ }
+    }
+
+    // Initial load
+    fetchDashboard();
+    fetchRAGStatus();
+
+    // Auto-refresh every 30 seconds
+    setInterval(fetchDashboard, 30000);
+  </script>
+</body>
+</html>

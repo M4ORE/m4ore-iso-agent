@@ -1,0 +1,43 @@
+version: "1.0"
+description: "ISO AI Agent 三層可抽換知識庫設定"
+
+layers:
+  - id: iso-9001
+    name: "ISO 9001:2015 Standard"
+    path: "./iso9001/"
+    type: fixed
+    format: markdown
+    files:
+      - clause-4.md
+      - clause-5.md
+      - clause-6.md
+      - clause-7.md
+      - clause-8.md
+      - clause-9.md
+      - clause-10.md
+      - audit-guidance.md
+      - risk-methodology.md
+
+  - id: industry-manufacturing
+    name: "Manufacturing Knowledge Pack"
+    path: "./industry/manufacturing/"
+    type: swappable
+    format: markdown
+
+  - id: industry-it-services
+    name: "IT Services Knowledge Pack"
+    path: "./industry/it-services/"
+    type: swappable
+    format: markdown
+
+  - id: industry-medical-device
+    name: "Medical Device Knowledge Pack"
+    path: "./industry/medical-device/"
+    type: swappable
+    format: markdown
+
+  - id: customer-context
+    name: "Customer-Specific Knowledge"
+    path: "../data/customer/{customer_id}/"
+    type: dynamic
+    auto_index: true
