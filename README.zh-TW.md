@@ -120,10 +120,37 @@ cd version-a
 ```bash
 cd version-b
 npm install
-cp .env.example .env   # 設定 LLM 供應商
+cp .env.example .env   # 設定 LLM（BYOK — 任何 OpenAI 相容端點）
+
+# 編輯 .env：設定 LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+# 支援：Ollama, OpenAI, Groq, Together, OpenRouter 等
 
 npm run dev             # http://localhost:3000
-npm test                # 執行測試
+npm test                # 執行測試（102 個測試）
+```
+
+#### 產生文件（CLI）
+
+```bash
+cd version-b
+npm run generate -- --type gap-analysis --context "50人汽車零件製造商"
+npm run generate -- --type procedure --context "IT服務公司" --clauses 7.5
+npm run generate -- --types   # 列出所有支援的文件類型
+```
+
+#### 產生文件（API）
+
+```bash
+# 列出支援的文件類型
+curl http://localhost:3000/api/generate/types
+
+# 產生差距分析
+curl -X POST http://localhost:3000/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{"docType":"gap-analysis","organizationContext":"50人製造業公司"}'
+
+# 查看產生歷史
+curl http://localhost:3000/api/generate/history
 ```
 
 #### Docker

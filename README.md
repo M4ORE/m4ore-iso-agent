@@ -121,10 +121,37 @@ cd version-a
 ```bash
 cd version-b
 npm install
-cp .env.example .env   # Configure LLM provider
+cp .env.example .env   # Configure LLM (BYOK — any OpenAI-compatible endpoint)
+
+# Edit .env: set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+# Works with: Ollama, OpenAI, Groq, Together, OpenRouter, etc.
 
 npm run dev             # http://localhost:3000
-npm test                # Run tests
+npm test                # Run tests (102 tests)
+```
+
+#### Generate Documents (CLI)
+
+```bash
+cd version-b
+npm run generate -- --type gap-analysis --context "50-person automotive parts manufacturer"
+npm run generate -- --type procedure --context "IT company" --clauses 7.5
+npm run generate -- --types   # List all supported document types
+```
+
+#### Generate Documents (API)
+
+```bash
+# List supported types
+curl http://localhost:3000/api/generate/types
+
+# Generate a gap analysis
+curl -X POST http://localhost:3000/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{"docType":"gap-analysis","organizationContext":"Manufacturing company with 50 employees"}'
+
+# View generation history
+curl http://localhost:3000/api/generate/history
 ```
 
 #### Docker
