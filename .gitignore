@@ -38,3 +38,6 @@ coverage/
 # Logs
 *.log
 npm-debug.log*
+
+# Binary docs
+*.pptx
