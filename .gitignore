@@ -16,6 +16,7 @@ version-b/data/db/
 version-b/data/vectors/
 version-b/data/uploads/
 version-b/data/reports/
+version-b/data/generated/
 
 # OS
 .DS_Store
