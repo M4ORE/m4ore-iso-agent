@@ -187,6 +187,6 @@ const host = process.env.HOST || "localhost";
 console.log(`ISO Agent App starting on http://${host}:${port}`);
 console.log(`  Dashboard: http://${host}:${port}/`);
 console.log(`  API:       http://${host}:${port}/api/health`);
-console.log(`  LLM:      ${process.env.LLM_PROVIDER || "ollama"}`);
+console.log(`  LLM:      ${process.env.LLM_BASE_URL || "http://localhost:11434/v1"} (${process.env.LLM_MODEL || "qwen3:8b"})`);
 
 serve({ fetch: app.fetch, port, hostname: host });
