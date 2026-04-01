@@ -536,7 +536,7 @@ describe('Dashboard API', () => {
 ## 7. Project Structure
 
 ```
-m4ore-iso-try/
+m4ore-iso-agent/
 +-- survey-v0.md                          # Original research (preserved)
 +-- README.md
 |

@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+package-lock.json
 
 # Build
 dist/
@@ -39,5 +40,5 @@ coverage/
 *.log
 npm-debug.log*
 
-# Binary docs
+# Binary docs (source files — keep exported PDF/JPG for sharing)
 *.pptx
