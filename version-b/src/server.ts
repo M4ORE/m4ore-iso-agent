@@ -14,6 +14,9 @@ import { fileURLToPath } from "node:url";
 
 import { SQLiteStore } from "./storage/sqlite-store.js";
 import { RAGEngine } from "./rag/rag-engine.js";
+import { chat } from "./llm/adapter.js";
+import { DocGenerator, DOC_TYPES, DocStore } from "./generator/index.js";
+import Database from "better-sqlite3";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,6 +27,17 @@ const rag = new RAGEngine(path.resolve(__dirname, "../../shared/knowledge"));
 // Initialize RAG on startup
 rag.initialize().catch((err) => {
   console.error("Failed to initialize RAG engine:", err.message);
+});
+
+// Initialize Document Generator
+const generatedDir = path.resolve(__dirname, "../data/generated");
+const storeDb = (store as any).db as Database.Database;
+const docStore = new DocStore(storeDb, generatedDir);
+const generator = new DocGenerator({
+  ragEngine: rag,
+  chatFn: chat,
+  docStore,
+  sharedPath: path.resolve(__dirname, "../../shared"),
 });
 
 // --- API Routes ---
@@ -175,6 +189,43 @@ app.get("/api/health", (c) => {
     rag: rag.isInitialized(),
     timestamp: new Date().toISOString(),
   });
+});
+
+// --- Document Generator API ---
+
+// List supported document types
+app.get("/api/generate/types", (c) => {
+  return c.json({ types: DOC_TYPES });
+});
+
+// Generate a document
+app.post("/api/generate", async (c) => {
+  try {
+    const body = await c.req.json();
+    const result = await generator.generate(body);
+    return c.json(result, 201);
+  } catch (err: any) {
+    const status = err.message.includes("Invalid request") ? 400 : 500;
+    return c.json({ error: err.message }, status);
+  }
+});
+
+// List generated documents
+app.get("/api/generate/history", (c) => {
+  const docType = c.req.query("type");
+  const docs = docStore.list(docType as any || undefined);
+  return c.json(docs);
+});
+
+// Get a specific generated document
+app.get("/api/generate/:id", (c) => {
+  const id = c.req.param("id");
+  const content = docStore.readContent(id);
+  if (!content) {
+    return c.json({ error: "Document not found" }, 404);
+  }
+  const record = docStore.getById(id);
+  return c.json({ ...record, content });
 });
 
 // --- Static Dashboard ---
