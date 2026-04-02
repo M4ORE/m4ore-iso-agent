@@ -8,11 +8,9 @@ services:
     ports:
       - "${PORT:-3000}:3000"
     environment:
-      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
-      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3:8b}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-ollama}
+      - LLM_MODEL=${LLM_MODEL:-qwen3:8b}
       - ENFORCE_LOCAL_ONLY=${ENFORCE_LOCAL_ONLY:-false}
     volumes:
       - iso-data:/app/version-b/data
